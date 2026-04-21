@@ -1,67 +1,116 @@
-from pathlib import Path
-from typing import List, Dict
-
-from backend.utils.file_filters import is_valid_code_file
+import os
 
 
 class CodeParser:
-    """
-    Scans a repository and extracts valid source code files.
-    """
 
-    def __init__(self, repo_path: str):
-        self.repo_path = Path(repo_path)
+    def __init__(self, repo_path):
 
-        if not self.repo_path.exists():
-            raise ValueError(f"Repository path does not exist: {repo_path}")
+        self.repo_path = repo_path
 
-    def scan_repository(self) -> List[Path]:
-        """
-        Walk through the repository and collect valid code files.
-        """
+        self.allowed_extensions = [
 
-        code_files = []
+            ".py",".js",".ts",".tsx",".jsx",
 
-        for file_path in self.repo_path.rglob("*"):
+            ".css",".html",".json",
 
-            if is_valid_code_file(file_path):
-                code_files.append(file_path)
+            ".md",".java",".cpp",".c"
 
-        return code_files
+        ]
 
-    def read_file(self, file_path: Path) -> str:
-        """
-        Safely read the content of a file.
-        """
+        self.ignore_folders = [
+
+            "node_modules",
+
+            ".git",
+
+            "dist",
+
+            "build",
+
+            "__pycache__",
+
+            ".next",
+
+            "venv"
+
+        ]
+
+
+    def should_skip(self,path):
+
+        for folder in self.ignore_folders:
+
+            if f"/{folder}" in path:
+                return True
+
+        return False
+
+
+    def valid_file(self,file):
+
+        return any(
+
+            file.lower().endswith(ext)
+
+            for ext in self.allowed_extensions
+
+        )
+
+
+    def read_file(self,path):
 
         try:
-            with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+
+            with open(
+
+                path,
+
+                "r",
+
+                encoding="utf-8",
+
+                errors="ignore"
+
+            ) as f:
+
                 return f.read()
-        except Exception:
+
+        except:
+
             return ""
 
-    def build_documents(self) -> List[Dict]:
-        """
-        Convert repository files into structured documents.
-        """
 
-        documents = []
+    def build_documents(self):
 
-        code_files = self.scan_repository()[:60]
+        documents=[]
 
-        for file_path in code_files:
+        for root,dirs,files in os.walk(self.repo_path):
 
-            content = self.read_file(file_path)
-
-            if not content.strip():
+            if self.should_skip(root):
                 continue
 
-            document = {
-                "file_path": str(file_path),
-                "language": file_path.suffix,
-                "content": content
-            }
 
-            documents.append(document)
+            for file in files:
+
+                if not self.valid_file(file):
+                    continue
+
+
+                full_path=os.path.join(root,file)
+
+                content=self.read_file(full_path)
+
+                if not content.strip():
+                    continue
+
+
+                documents.append({
+
+                    "file_path":full_path.replace("\\","/"),
+
+                    "content":content
+
+                })
+
 
         return documents

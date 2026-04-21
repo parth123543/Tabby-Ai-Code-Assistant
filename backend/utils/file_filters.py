@@ -12,28 +12,34 @@ IGNORED_DIRECTORIES = {
     ".idea",
     ".vscode"
 }
-
-SUPPORTED_EXTENSIONS = {
-    ".py",
-    ".js",
-    ".ts",
-    ".tsx",
-    ".jsx",
-    ".cpp",
-    ".c",
-    ".java",
-    ".go",
-    ".rs",
-    ".html",
-    ".css",
-    ".json"
+EXCLUDED_FILES = {
+    "package-lock.json",
+    "yarn.lock",
+    ".env",
+    ".env.local"
 }
 
-MAX_FILE_SIZE = 200 * 1024
+SUPPORTED_EXTENSIONS = {
+
+".py",".js",".ts",".tsx",".jsx",
+".cpp",".c",".java",".go",".rs",
+".html",".css",".json",
+".md",
+".yml",
+".yaml"
+
+}
+BINARY_EXTENSIONS = {
+".png",".jpg",".jpeg",".gif",".ico",".svg",".pdf"
+}
+
+
+MAX_FILE_SIZE = 1024 * 1024
 
 
 def is_supported_extension(file_path: Path) -> bool:
     return file_path.suffix.lower() in SUPPORTED_EXTENSIONS
+
 
 
 def is_ignored_directory(path: Path) -> bool:
@@ -54,6 +60,9 @@ def is_valid_code_file(file_path: Path) -> bool:
 
     if not file_path.exists():
         return False
+    
+    if file_path.name in EXCLUDED_FILES:
+        return False
 
     if not file_path.is_file():
         return False
@@ -65,6 +74,8 @@ def is_valid_code_file(file_path: Path) -> bool:
         return False
 
     if not is_file_size_valid(file_path):
+        return False
+    if file_path.suffix.lower() in BINARY_EXTENSIONS:
         return False
 
     return True

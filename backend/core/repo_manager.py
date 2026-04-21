@@ -24,11 +24,26 @@ class RepoManager:
             import shutil
             shutil.rmtree(repo_path)
         print("Cloning repository...")
-
         subprocess.run(
-            ["git", "clone", repo_url, repo_path],
-            check=True
-        )
+
+[
+"git",
+"clone",
+"--depth","1",
+"--single-branch",
+"--no-tags",
+repo_url,
+repo_path
+
+],
+
+check=True,
+
+stdout=subprocess.PIPE,
+
+stderr=subprocess.PIPE
+
+)
 
         return repo_path
 
